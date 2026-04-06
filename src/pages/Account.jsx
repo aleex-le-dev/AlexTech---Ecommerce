@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Mail, Phone, MapPin, Lock, LogOut, Edit, Save, X } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Lock, LogOut, Edit, Save, X, ShoppingBag, CreditCard, ChevronRight, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import SEO from '../components/SEO';
 
 const Account = ({ user, onLogout }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -31,7 +33,6 @@ const Account = ({ user, onLogout }) => {
   };
 
   const handleSaveInfo = () => {
-    // Simulation de sauvegarde
     setIsEditing(false);
   };
 
@@ -40,322 +41,296 @@ const Account = ({ user, onLogout }) => {
       alert('Les mots de passe ne correspondent pas');
       return;
     }
-    // Simulation de changement de mot de passe
     setIsChangingPassword(false);
     setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
   };
 
-  const handleLogout = () => {
-    onLogout();
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Mon Compte</h1>
-          <p className="text-gray-600 mt-2">Gérez vos informations personnelles et vos préférences</p>
-        </div>
+    <div className="min-h-screen bg-gray-50/50 pt-24 pb-20">
+      <SEO title="Mon Compte" description="Gérez votre profil AlexTech, vos commandes et vos adresses de livraison." />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex items-center space-x-4 mb-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <User className="w-8 h-8 text-white" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-12"
+        >
+          <span className="inline-flex items-center space-x-2 text-blue-600 font-black uppercase tracking-widest text-[10px] mb-4">
+            <Sparkles size={12} />
+            <span>Espace Membre Privé</span>
+          </span>
+          <h1 className="text-5xl font-black text-gray-900 tracking-tighter uppercase">Mon <span className="text-blue-600">Tableau de bord</span></h1>
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Sidebar Premium */}
+          <aside className="lg:col-span-4 space-y-6">
+            <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-8">
+              <div className="flex flex-col items-center text-center p-6 bg-gray-50 rounded-[2rem] mb-8 border border-gray-100">
+                <div className="relative mb-4">
+                  <div className="w-24 h-24 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-xl">
+                    <User className="w-10 h-10 text-white" />
+                  </div>
+                  <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-black text-white rounded-full flex items-center justify-center border-4 border-white">
+                    <Sparkles size={14} />
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">{userInfo.firstName} {userInfo.lastName}</h3>
-                  <p className="text-sm text-gray-500">{userInfo.email}</p>
-                </div>
+                <h3 className="text-xl font-black text-gray-900 uppercase tracking-tight">{userInfo.firstName} {userInfo.lastName}</h3>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{userInfo.email}</p>
               </div>
               
-              <nav className="space-y-2">
-                <button
-                  className={`w-full text-left px-3 py-2 text-sm font-medium rounded-md ${activeTab === 'infos' ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'}`}
-                  onClick={() => setActiveTab('infos')}
-                >
-                  Informations personnelles
-                </button>
-                <button
-                  className={`w-full text-left px-3 py-2 text-sm font-medium rounded-md ${activeTab === 'orders' ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'}`}
-                  onClick={() => setActiveTab('orders')}
-                >
-                  Mes commandes
-                </button>
-                <button
-                  className={`w-full text-left px-3 py-2 text-sm font-medium rounded-md ${activeTab === 'addresses' ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'}`}
-                  onClick={() => setActiveTab('addresses')}
-                >
-                  Mes adresses
-                </button>
+              <nav className="flex flex-col space-y-2">
+                {[
+                  { id: 'infos', label: 'Profil', icon: User },
+                  { id: 'orders', label: 'Commandes', icon: ShoppingBag },
+                  { id: 'addresses', label: 'Adresses', icon: MapPin },
+                  { id: 'security', label: 'Sécurité', icon: Lock },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center justify-between px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all duration-300 ${
+                      activeTab === tab.id 
+                        ? 'bg-black text-white shadow-xl translate-x-2' 
+                        : 'text-gray-400 hover:text-gray-900 hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-center">
+                      <tab.icon size={16} className="mr-3" />
+                      <span>{tab.label}</span>
+                    </div>
+                    {activeTab === tab.id && <ChevronRight size={14} />}
+                  </button>
+                ))}
+                
+                <div className="pt-6 mt-6 border-t border-gray-50">
+                  <button
+                    onClick={onLogout}
+                    className="flex items-center w-full px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] text-red-500 hover:bg-red-50 transition-colors"
+                  >
+                    <LogOut size={16} className="mr-3" />
+                    <span>Se déconnecter</span>
+                  </button>
+                </div>
               </nav>
             </div>
-          </div>
+          </aside>
 
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Onglets dynamiques */}
-            {activeTab === 'infos' && (
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Informations personnelles</h2>
-                  {!isEditing ? (
-                    <button
-                      onClick={() => setIsEditing(true)}
-                      className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors"
-                    >
-                      <Edit size={16} />
-                      <span>Modifier</span>
-                    </button>
-                  ) : (
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={handleSaveInfo}
-                        className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-green-600 hover:text-green-700 hover:bg-green-50 rounded-md transition-colors"
-                      >
-                        <Save size={16} />
-                        <span>Sauvegarder</span>
-                      </button>
-                      <button
-                        onClick={() => setIsEditing(false)}
-                        className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
-                      >
-                        <X size={16} />
-                        <span>Annuler</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Prénom</label>
-                    <input
-                      type="text"
-                      value={userInfo.firstName}
-                      onChange={(e) => handleInfoChange('firstName', e.target.value)}
-                      disabled={!isEditing}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nom</label>
-                    <input
-                      type="text"
-                      value={userInfo.lastName}
-                      onChange={(e) => handleInfoChange('lastName', e.target.value)}
-                      disabled={!isEditing}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                    <div className="flex items-center space-x-2">
-                      <Mail size={16} className="text-gray-400" />
-                      <input
-                        type="email"
-                        value={userInfo.email}
-                        onChange={(e) => handleInfoChange('email', e.target.value)}
-                        disabled={!isEditing}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
-                    <div className="flex items-center space-x-2">
-                      <Phone size={16} className="text-gray-400" />
-                      <input
-                        type="tel"
-                        value={userInfo.phone}
-                        onChange={(e) => handleInfoChange('phone', e.target.value)}
-                        disabled={!isEditing}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                      />
-                    </div>
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Adresse</label>
-                    <div className="flex items-center space-x-2">
-                      <MapPin size={16} className="text-gray-400" />
-                      <input
-                        type="text"
-                        value={userInfo.address}
-                        onChange={(e) => handleInfoChange('address', e.target.value)}
-                        disabled={!isEditing}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Ville</label>
-                    <input
-                      type="text"
-                      value={userInfo.city}
-                      onChange={(e) => handleInfoChange('city', e.target.value)}
-                      disabled={!isEditing}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Code postal</label>
-                    <input
-                      type="text"
-                      value={userInfo.postalCode}
-                      onChange={(e) => handleInfoChange('postalCode', e.target.value)}
-                      disabled={!isEditing}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                    />
-                  </div>
-                </div>
-
-                {/* Changement de mot de passe */}
-                <div className="mt-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900">Sécurité</h2>
-                    {!isChangingPassword ? (
-                      <button
-                        onClick={() => setIsChangingPassword(true)}
-                        className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors"
-                      >
-                        <Lock size={16} />
-                        <span>Changer le mot de passe</span>
-                      </button>
-                    ) : (
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={handleChangePassword}
-                          className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-green-600 hover:text-green-700 hover:bg-green-50 rounded-md transition-colors"
-                        >
-                          <Save size={16} />
-                          <span>Confirmer</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            setIsChangingPassword(false);
-                            setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-                          }}
-                          className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
-                        >
-                          <X size={16} />
-                          <span>Annuler</span>
-                        </button>
+          {/* Main Content Area */}
+          <main className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-10"
+              >
+                {activeTab === 'infos' && (
+                  <div className="space-y-10">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">Profil Personnel</h2>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Gérez vos coordonnées</p>
                       </div>
-                    )}
-                  </div>
+                      <button
+                        onClick={() => isEditing ? handleSaveInfo() : setIsEditing(true)}
+                        className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all ${
+                          isEditing 
+                            ? 'bg-green-600 text-white shadow-lg shadow-green-100' 
+                            : 'bg-blue-600 text-white shadow-lg shadow-blue-100'
+                        }`}
+                      >
+                        {isEditing ? <Save size={14} /> : <Edit size={14} />}
+                        <span>{isEditing ? 'Sauvegarder' : 'Modifier'}</span>
+                      </button>
+                    </div>
 
-                  {isChangingPassword && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Prénom</label>
+                        <input
+                          type="text"
+                          value={userInfo.firstName}
+                          onChange={(e) => handleInfoChange('firstName', e.target.value)}
+                          disabled={!isEditing}
+                          className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold disabled:opacity-60 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Nom</label>
+                        <input
+                          type="text"
+                          value={userInfo.lastName}
+                          onChange={(e) => handleInfoChange('lastName', e.target.value)}
+                          disabled={!isEditing}
+                          className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold disabled:opacity-60 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Email</label>
+                        <input
+                          type="email"
+                          value={userInfo.email}
+                          onChange={(e) => handleInfoChange('email', e.target.value)}
+                          disabled={!isEditing}
+                          className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold disabled:opacity-60 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Téléphone</label>
+                        <input
+                          type="tel"
+                          value={userInfo.phone}
+                          onChange={(e) => handleInfoChange('phone', e.target.value)}
+                          disabled={!isEditing}
+                          className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold disabled:opacity-60 transition-all"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'orders' && (
+                  <div className="space-y-8">
+                    <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">Historique de Commandes</h2>
                     <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Mot de passe actuel</label>
-                        <input
-                          type="password"
-                          value={passwordData.currentPassword}
-                          onChange={(e) => handlePasswordChange('currentPassword', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Nouveau mot de passe</label>
-                        <input
-                          type="password"
-                          value={passwordData.newPassword}
-                          onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Confirmer le nouveau mot de passe</label>
-                        <input
-                          type="password"
-                          value={passwordData.confirmPassword}
-                          onChange={(e) => handlePasswordChange('confirmPassword', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
+                      {[
+                        { id: '#1001', date: '12/06/2024', total: '89,99 €', status: 'Livrée', color: 'text-green-600 bg-green-50' },
+                        { id: '#1000', date: '05/06/2024', total: '49,99 €', status: 'En cours', color: 'text-orange-600 bg-orange-50' }
+                      ].map((order) => (
+                        <div key={order.id} className="flex items-center justify-between p-6 bg-gray-50 rounded-2xl border border-gray-100 group hover:bg-white hover:shadow-xl hover:border-blue-100 transition-all duration-300">
+                          <div className="flex items-center gap-6">
+                            <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center font-black text-xs shadow-inner">#{order.id.slice(1)}</div>
+                            <div>
+                              <p className="text-sm font-black text-gray-900 uppercase">Commande {order.id}</p>
+                              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{order.date}</p>
+                            </div>
+                          </div>
+                          <div className="text-right flex items-center gap-6">
+                            <div>
+                              <p className="text-sm font-black text-gray-900">{order.total}</p>
+                              <span className={`inline-block px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest mt-1 ${order.color}`}>
+                                {order.status}
+                              </span>
+                            </div>
+                            <ChevronRight size={18} className="text-gray-300 group-hover:text-blue-600 transition-colors" />
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
-                {/* Déconnexion */}
-                <div className="mt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-xl font-semibold text-gray-900">Déconnexion</h2>
-                      <p className="text-gray-600 mt-1">Fermez votre session en toute sécurité</p>
+                {activeTab === 'addresses' && (
+                  <div className="space-y-10">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">Mes Adresses</h2>
+                      <button className="px-6 py-3 bg-black text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-blue-600 transition-colors">Ajouter</button>
                     </div>
-                    <button
-                      onClick={handleLogout}
-                      className="flex items-center space-x-2 px-6 py-3 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
-                    >
-                      <LogOut size={16} />
-                      <span>Se déconnecter</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-            {activeTab === 'orders' && (
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Mes commandes</h2>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead>
-                      <tr>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">N°</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
-                      <tr>
-                        <td className="px-4 py-2 font-mono text-sm">#1001</td>
-                        <td className="px-4 py-2 text-sm">12/06/2024</td>
-                        <td className="px-4 py-2 text-sm">89,99 €</td>
-                        <td className="px-4 py-2 text-sm"><span className="inline-block px-2 py-1 text-xs bg-green-100 text-green-700 rounded">Livrée</span></td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2 font-mono text-sm">#1000</td>
-                        <td className="px-4 py-2 text-sm">05/06/2024</td>
-                        <td className="px-4 py-2 text-sm">49,99 €</td>
-                        <td className="px-4 py-2 text-sm"><span className="inline-block px-2 py-1 text-xs bg-yellow-100 text-yellow-700 rounded">En cours</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-            {activeTab === 'addresses' && (
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Mes adresses</h2>
-                <div className="space-y-4">
-                  <div className="border border-gray-200 rounded-lg p-4 flex items-center justify-between">
-                    <div>
-                      <div className="font-medium text-gray-900">Adresse principale</div>
-                      <div className="text-gray-600 text-sm">{userInfo.address}, {userInfo.postalCode} {userInfo.city}, {userInfo.country}</div>
-                      <div className="text-gray-500 text-xs mt-1">Téléphone : {userInfo.phone}</div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="p-8 border-2 border-blue-600 bg-blue-50/20 rounded-3xl relative">
+                        <div className="absolute top-6 right-6">
+                          <div className="bg-blue-600 text-white p-1.5 rounded-full"><MapPin size={14} /></div>
+                        </div>
+                        <h4 className="text-xs font-black text-blue-600 uppercase tracking-widest mb-4">Adresse de Livraison</h4>
+                        <p className="text-sm font-black text-gray-900">{userInfo.firstName} {userInfo.lastName}</p>
+                        <p className="text-xs font-bold text-gray-500 mt-2 leading-relaxed">
+                          {userInfo.address}<br />
+                          {userInfo.postalCode} {userInfo.city}<br />
+                          {userInfo.country}
+                        </p>
+                        <div className="flex gap-4 mt-6">
+                          <button className="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:underline">Modifier</button>
+                        </div>
+                      </div>
                     </div>
-                    <button className="text-blue-600 hover:underline text-sm">Modifier</button>
                   </div>
-                  <div className="border border-gray-200 rounded-lg p-4 flex items-center justify-between bg-gray-50">
-                    <div>
-                      <div className="font-medium text-gray-900">Ajouter une nouvelle adresse</div>
-                      <div className="text-gray-500 text-sm">Vous pouvez enregistrer plusieurs adresses de livraison.</div>
+                )}
+
+                {activeTab === 'security' && (
+                  <div className="space-y-10">
+                    <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">Sécurité & Confidentialité</h2>
+                    
+                    <div className="space-y-6">
+                      <div className="p-8 bg-gray-50 rounded-[2rem] border border-gray-100">
+                        <div className="flex items-center justify-between mb-8">
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-blue-600 shadow-sm"><Lock size={18} /></div>
+                            <div>
+                              <p className="text-sm font-black text-gray-900 uppercase">Mot de Passe</p>
+                              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Dernière modification : il y a 3 mois</p>
+                            </div>
+                          </div>
+                          <button 
+                            onClick={() => setIsChangingPassword(!isChangingPassword)}
+                            className="px-6 py-3 border border-gray-200 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-white hover:shadow-lg transition-all"
+                          >
+                            Modifier
+                          </button>
+                        </div>
+
+                        <AnimatePresence>
+                          {isChangingPassword && (
+                            <motion.div 
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="space-y-6 overflow-hidden"
+                            >
+                              <div className="space-y-2">
+                                <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Mot de passe actuel</label>
+                                <input
+                                  type="password"
+                                  className="w-full px-6 py-4 bg-white border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold transition-all"
+                                />
+                              </div>
+                              <div className="grid grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                  <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Nouveau</label>
+                                  <input
+                                    type="password"
+                                    className="w-full px-6 py-4 bg-white border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold transition-all"
+                                  />
+                                </div>
+                                <div className="space-y-2">
+                                  <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-4">Confirmation</label>
+                                  <input
+                                    type="password"
+                                    className="w-full px-6 py-4 bg-white border-none rounded-2xl focus:ring-2 focus:ring-blue-100 font-bold transition-all"
+                                  />
+                                </div>
+                              </div>
+                              <button
+                                onClick={handleChangePassword}
+                                className="w-full py-4 bg-black text-white rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-blue-600 transition-all shadow-xl shadow-gray-200"
+                              >
+                                Mettre à jour le mot de passe
+                              </button>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      <div className="p-8 bg-red-50 rounded-[2rem] border border-red-100 flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-black text-red-600 uppercase tracking-tight">Supprimer mon compte</p>
+                          <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest">Cette action est irréversible</p>
+                        </div>
+                        <button className="px-6 py-3 bg-red-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-red-700 transition-colors">Supprimer</button>
+                      </div>
                     </div>
-                    <button className="text-blue-600 hover:underline text-sm">Ajouter</button>
                   </div>
-                </div>
-              </div>
-            )}
-          </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </main>
         </div>
       </div>
     </div>
   );
 };
 
-export default Account; 
+export default Account;

@@ -1,26 +1,148 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import Home from './pages/Home';
-import Shop from './pages/Shop';
-import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import Wishlist from './pages/Wishlist';
-import Legal from './pages/Legal';
-import Admin from './pages/Admin';
-import Contact from './pages/Contact';
-import Livraison from './pages/Livraison';
-import Retours from './pages/Retours';
-import Remboursement from './pages/Remboursement';
-import FAQ from './pages/FAQ';
-import Account from './pages/Account';
-import Login from './pages/Login';
-import Register from './pages/Register';
 import CookieBanner from './components/CookieBanner';
 import AdminBanner from './components/AdminBanner';
+import PageTransition from './components/PageTransition';
 import './App.css';
+
+// Lazy loading des pages
+const Home = lazy(() => import('./pages/Home'));
+const Shop = lazy(() => import('./pages/Shop'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const Legal = lazy(() => import('./pages/Legal'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Livraison = lazy(() => import('./pages/Livraison'));
+const Retours = lazy(() => import('./pages/Retours'));
+const Remboursement = lazy(() => import('./pages/Remboursement'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const Account = lazy(() => import('./pages/Account'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+
+const LoadingSpinner = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+  </div>
+);
+
+function RouterContent({ 
+  cart, addToCart, removeFromCart, updateCartQuantity, clearCart,
+  wishlist, addToWishlist, removeFromWishlist,
+  isAuthenticated, user, login, logout, register
+}) {
+  const location = useLocation();
+
+  return (
+    <>
+      <Header 
+        cartCount={cart.reduce((total, item) => total + item.quantity, 0)}
+        wishlistCount={wishlist.length}
+        isAuthenticated={isAuthenticated}
+        user={user}
+        onLogout={logout}
+      />
+      
+      <main className="flex-grow">
+        <AnimatePresence mode="wait">
+          <Suspense fallback={<LoadingSpinner />}>
+            <Routes location={location} key={location.pathname}>
+              <Route path="/" element={<PageTransition><Home addToCart={addToCart} addToWishlist={addToWishlist} /></PageTransition>} />
+              <Route path="/shop" element={<PageTransition><Shop addToCart={addToCart} addToWishlist={addToWishlist} wishlist={wishlist} /></PageTransition>} />
+              <Route path="/product/:id" element={<PageTransition><ProductDetail addToCart={addToCart} addToWishlist={addToWishlist} wishlist={wishlist} /></PageTransition>} />
+              <Route path="/cart" element={
+                <PageTransition>
+                  <Cart 
+                    cart={cart} 
+                    removeFromCart={removeFromCart} 
+                    updateCartQuantity={updateCartQuantity}
+                    clearCart={clearCart}
+                  />
+                </PageTransition>
+              } />
+              <Route path="/checkout" element={<PageTransition><Checkout cart={cart} clearCart={clearCart} /></PageTransition>} />
+              <Route path="/wishlist" element={
+                <PageTransition>
+                  <Wishlist 
+                    wishlist={wishlist} 
+                    removeFromWishlist={removeFromWishlist}
+                    addToCart={addToCart}
+                  />
+                </PageTransition>
+              } />
+              <Route path="/admin" element={<PageTransition><Admin /></PageTransition>} />
+              <Route path="/legal/:type" element={<PageTransition><Legal /></PageTransition>} />
+              <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
+              <Route path="/livraison" element={<PageTransition><Livraison /></PageTransition>} />
+              <Route path="/retours" element={<PageTransition><Retours /></PageTransition>} />
+              <Route path="/remboursement" element={<PageTransition><Remboursement /></PageTransition>} />
+              <Route path="/faq" element={<PageTransition><FAQ /></PageTransition>} />
+              <Route path="/account" element={
+                isAuthenticated ? (
+                  <PageTransition><Account user={user} onLogout={logout} /></PageTransition>
+                ) : (
+                  <PageTransition>
+                    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                      <div className="text-center">
+                        <h2 className="text-2xl font-bold text-gray-900 mb-4">Accès refusé</h2>
+                        <p className="text-gray-600 mb-6">Vous devez être connecté pour accéder à cette page.</p>
+                        <a href="/login" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                          Se connecter
+                        </a>
+                      </div>
+                    </div>
+                  </PageTransition>
+                )
+              } />
+              <Route path="/login" element={
+                isAuthenticated ? (
+                  <PageTransition>
+                    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                      <div className="text-center">
+                        <h2 className="text-2xl font-bold text-gray-900 mb-4">Déjà connecté</h2>
+                        <p className="text-gray-600 mb-6">Vous êtes déjà connecté à votre compte.</p>
+                        <a href="/account" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                          Mon compte
+                        </a>
+                      </div>
+                    </div>
+                  </PageTransition>
+                ) : (
+                  <PageTransition><Login onLogin={login} /></PageTransition>
+                )
+              } />
+              <Route path="/register" element={
+                isAuthenticated ? (
+                  <PageTransition>
+                    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                      <div className="text-center">
+                        <h2 className="text-2xl font-bold text-gray-900 mb-4">Déjà connecté</h2>
+                        <p className="text-gray-600 mb-6">Vous êtes déjà connecté à votre compte.</p>
+                        <a href="/account" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                          Mon compte
+                        </a>
+                      </div>
+                    </div>
+                  </PageTransition>
+                ) : (
+                  <PageTransition><Register onRegister={register} /></PageTransition>
+                )
+              } />
+            </Routes>
+          </Suspense>
+        </AnimatePresence>
+      </main>
+
+      <Footer />
+    </>
+  );
+}
 
 function App() {
   const [cart, setCart] = useState([]);
@@ -30,7 +152,6 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);
 
-  // Charger les données depuis localStorage au démarrage
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
     const savedWishlist = localStorage.getItem('wishlist');
@@ -43,7 +164,6 @@ function App() {
     if (savedUser) setUser(JSON.parse(savedUser));
   }, []);
 
-  // Sauvegarder les données dans localStorage quand elles changent
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
@@ -60,7 +180,6 @@ function App() {
     localStorage.setItem('user', JSON.stringify(user));
   }, [user]);
 
-  // Fonctions d'authentification
   const login = (userData) => {
     setIsAuthenticated(true);
     setUser(userData);
@@ -76,7 +195,6 @@ function App() {
     setUser(userData);
   };
 
-  // Fonctions pour le panier
   const addToCart = (product) => {
     setCart(prevCart => {
       const existingItem = prevCart.find(item => item.id === product.id);
@@ -111,7 +229,6 @@ function App() {
     setCart([]);
   };
 
-  // Fonctions pour la wishlist
   const addToWishlist = (product) => {
     setWishlist(prevWishlist => {
       if (!prevWishlist.find(item => item.id === product.id)) {
@@ -125,107 +242,24 @@ function App() {
     setWishlist(prevWishlist => prevWishlist.filter(item => item.id !== productId));
   };
 
-  const acceptCookies = () => {
-    setShowCookieBanner(false);
-    localStorage.setItem('cookiesAccepted', 'true');
-  };
-
-  const openAdminBanner = () => {
-    setShowAdminBanner(true);
-  };
-
-  const closeAdminBanner = () => {
-    setShowAdminBanner(false);
-  };
-
   return (
     <Router>
       <div className="min-h-screen flex flex-col">
-        <Header 
-          cartCount={cart.reduce((total, item) => total + item.quantity, 0)}
-          wishlistCount={wishlist.length}
+        <RouterContent 
+          cart={cart}
+          addToCart={addToCart}
+          removeFromCart={removeFromCart}
+          updateCartQuantity={updateCartQuantity}
+          clearCart={clearCart}
+          wishlist={wishlist}
+          addToWishlist={addToWishlist}
+          removeFromWishlist={removeFromWishlist}
           isAuthenticated={isAuthenticated}
           user={user}
-          onLogout={logout}
+          login={login}
+          logout={logout}
+          register={register}
         />
-        
-        <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<Home addToCart={addToCart} addToWishlist={addToWishlist} />} />
-            <Route path="/shop" element={<Shop addToCart={addToCart} addToWishlist={addToWishlist} wishlist={wishlist} />} />
-            <Route path="/product/:id" element={<ProductDetail addToCart={addToCart} addToWishlist={addToWishlist} wishlist={wishlist} />} />
-            <Route path="/cart" element={
-              <Cart 
-                cart={cart} 
-                removeFromCart={removeFromCart} 
-                updateCartQuantity={updateCartQuantity}
-                clearCart={clearCart}
-              />
-            } />
-            <Route path="/checkout" element={<Checkout cart={cart} clearCart={clearCart} />} />
-            <Route path="/wishlist" element={
-              <Wishlist 
-                wishlist={wishlist} 
-                removeFromWishlist={removeFromWishlist}
-                addToCart={addToCart}
-              />
-            } />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/legal/:type" element={<Legal />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/livraison" element={<Livraison />} />
-            <Route path="/retours" element={<Retours />} />
-            <Route path="/remboursement" element={<Remboursement />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/account" element={
-              isAuthenticated ? (
-                <Account user={user} onLogout={logout} />
-              ) : (
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                  <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">Accès refusé</h2>
-                    <p className="text-gray-600 mb-6">Vous devez être connecté pour accéder à cette page.</p>
-                    <a href="/login" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
-                      Se connecter
-                    </a>
-                  </div>
-                </div>
-              )
-            } />
-            <Route path="/login" element={
-              isAuthenticated ? (
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                  <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">Déjà connecté</h2>
-                    <p className="text-gray-600 mb-6">Vous êtes déjà connecté à votre compte.</p>
-                    <a href="/account" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
-                      Mon compte
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <Login onLogin={login} />
-              )
-            } />
-            <Route path="/register" element={
-              isAuthenticated ? (
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                  <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">Déjà connecté</h2>
-                    <p className="text-gray-600 mb-6">Vous êtes déjà connecté à votre compte.</p>
-                    <a href="/account" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
-                      Mon compte
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <Register onRegister={register} />
-              )
-            } />
-          </Routes>
-        </main>
-
-        <Footer />
         
         {showCookieBanner && (
           <CookieBanner onAccept={() => setShowCookieBanner(false)} />
