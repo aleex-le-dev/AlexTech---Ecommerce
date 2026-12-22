@@ -1,5 +1,7 @@
 # 🛍️ E-commerce Template
 
+**▶ Démo en ligne : https://aleex-le-dev.github.io/AlexTech---Ecommerce/**
+
 Un site e-commerce moderne et responsive développé avec React, offrant une expérience utilisateur optimale pour la vente en ligne.
 
 ## 📋 Description

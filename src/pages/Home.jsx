@@ -124,7 +124,7 @@ const Home = () => {
                 className="relative z-20 group"
               >
                 <img
-                  src="/hero_smartwatch_premium_1775488741179.png"
+                  src={`${import.meta.env.BASE_URL}hero_smartwatch_premium_1775488741179.png`}
                   alt="Elite Smartwatch Premium"
                   className="w-full max-w-xl mx-auto drop-shadow-[0_35px_35px_rgba(37,99,235,0.15)] group-hover:drop-shadow-[0_35px_35px_rgba(37,99,235,0.3)] transition-all duration-1000"
                 />
